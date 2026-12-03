@@ -46,7 +46,7 @@ def add_common_args(parser, root):
 
 
 def validate_inputs(parser, args):
-    """File-existence checks; numeric checks stay in the CLI."""
+    """Check required files before importing model runtimes."""
     if not (args.foundationpose / "estimater.py").is_file():
         parser.error(f"Project FoundationPose source not found: {args.foundationpose}")
     for path in (args.mesh, args.geometry, args.weights):
@@ -54,6 +54,17 @@ def validate_inputs(parser, args):
             parser.error(f"Input file not found: {path}")
     if args.mask_backend == "sam2" and not args.sam2_checkpoint.is_file():
         parser.error(f"SAM2 checkpoint not found: {args.sam2_checkpoint}")
+    checkpoints = [args.weights]
+    if args.mask_backend == "sam2":
+        checkpoints.append(args.sam2_checkpoint)
+    lfs_header = b"version https://git-lfs.github.com/spec/v1"
+    for path in checkpoints:
+        with path.open("rb") as checkpoint:
+            is_lfs_pointer = checkpoint.read(len(lfs_header)) == lfs_header
+        if is_lfs_pointer:
+            parser.error(f"Model weights not downloaded: {path} is a Git LFS pointer. "
+                         "Install git-lfs, then run 'git lfs install --local' and "
+                         "'git lfs pull' from the repository root.")
 
 
 def bootstrap(args, root):

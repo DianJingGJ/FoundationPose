@@ -57,7 +57,15 @@ source install/local_setup.bash
 <details>
 <summary><b>运行前必须就位的资产</b></summary>
 
-`weights/` 下的 YOLO 和 SAM2.1 权重通过 Git LFS 分发。安装 Git LFS 后，在仓库根目录运行 `git lfs pull` 下载权重。
+`weights/` 下的 YOLO 和 SAM2.1 权重通过 Git LFS 分发。Jetson 首次部署时安装 Git LFS，并在仓库根目录下载权重：
+
+```bash
+sudo apt install git-lfs
+git lfs install --local
+git lfs pull
+```
+
+后续部署更新时，运行 `git pull --ff-only && git lfs pull`，成功后再启动。若权重仍是 Git LFS 指针，程序会在加载模型前报出文件路径和恢复命令。
 
 | 路径 | 内容 |
 | --- | --- |
